@@ -1,219 +1,153 @@
-# Diamond Management System
+# Diamond Management System 💎
 
-A comprehensive MERN stack application for managing diamond inventory, polishing operations, and marketplace sales.
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![React](https://img.shields.io/badge/React-18-blue)
+![Nodejs](https://img.shields.io/badge/Node.js-Express-green)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB-green)
 
-## Features
+A comprehensive, enterprise-grade MERN stack application designed for managing diamond inventory, tracking polishing operations, and powering a direct-to-consumer digital marketplace. Provides robust role-based access control, detailed lifecycle tracking, and an interactive analytics dashboard.
 
-### 🔐 Role-Based Access Control
-- **Owner**: Full system access, analytics, diamond management
-- **Manager**: Assignment management, polishing oversight
-- **Employee**: Work tracking, earnings monitoring
+## 🌟 Key Features
 
-### 💎 Diamond Managementgfg
-- Complete diamond lifecycle tracking
-- QR code generation for each diamond
-- Status management (In Stock → Approved → Assigned → Done → Marketplace)
-- Detailed diamond specifications (carat, color, clarity)
+### 🔐 Role-Based Access Control (RBAC)
+- **Owner**: Full system access, high-level analytics, complete diamond management (approval, marketplace listing).
+- **Manager**: Workflow oversight, employee assignment management, and daily polishing operations control.
+- **Employee**: Individual work tracking, polishing task management, and private earnings monitoring.
 
-### 🏭 Polishing Operations
-- Employee assignment system
-- Per-polish pricing and earnings tracking
-- Progress monitoring and completion management
-- Work history and performance analytics
+### 💎 Advanced Diamond Management
+- **End-to-End Lifecycle Tracking**: Monitors diamonds from internal stock to polishing, and finally to the public marketplace.
+- **QR Code Integration**: Automated QR code generation for physically tracking each diamond easily.
+- **Granular Spec Tracking**: Captures deep details (carat, color, clarity, origin).
 
-### 📊 Analytics Dashboard
-- Business performance metrics
-- Employee performance rankings
-- Monthly trends and completion rates
-- Marketplace revenue tracking
+### 🏭 Polishing Operations Workflow
+- **Assignment System**: Fluid system for managers to assign raw diamonds to specific polishers.
+- **Performance & Earnings Tracking**: Per-polish pricing architecture to calculate employee earnings automatically.
+- **Historical Analysis**: Work history logs and performance analytics for internal reviews.
 
-### 🛒 Public Marketplace
-- Browse available diamonds
-- Advanced filtering (color, clarity, price, carat)
-- Detailed diamond information pages
-- Professional presentation for buyers
+### 📊 Business Analytics Dashboard
+- **Real-Time Metrics**: Visualizations for business performance and diamond status distribution.
+- **KPI Tracking**: Monthly trends, completion rates, and clear marketplace revenue tracking.
+- **Employee Leaderboards**: Performance rankings to encourage productivity.
 
-## Technology Stack
+### 🛒 Public Diamond Marketplace
+- **Consumer Portal**: A sleek, beautifully designed interface for public buyers to browse available polished diamonds.
+- **Advanced Filtering**: Rapid filtering logic by color, clarity, price range, and carat.
+- **Detail Pages**: Professional presentation views for high-intent buyers.
 
-### Backend
-- **Node.js** with Express.js
-- **MongoDB** with Mongoose ODM
-- **JWT** authentication
-- **bcryptjs** for password hashing
-- **QR Code** generation
+---
 
-### Frontend
-- **React 18** with Vite
-- **Tailwind CSS** for styling
-- **React Router** for navigation
-- **React Query** for state management
-- **Recharts** for analytics visualization
-- **React Hook Form** for form handling
+## 💻 Tech Stack
 
-## Getting Started
+| Component | Technologies Used |
+|-----------|-------------------|
+| **Frontend** | React 18, Vite, Tailwind CSS, React Router, React Query, Recharts, React Hook Form |
+| **Backend** | Node.js, Express.js, JWT (JSON Web Tokens), bcryptjs, QR Code Generator |
+| **Database** | MongoDB, Mongoose ODM |
+| **Architecture** | RESTful API, Container-Ready, MVC-inspired |
+
+---
+
+## 📂 Professional Project Structure
+
+```text
+diamond-management-system/
+├── backend/                  # Node.js / Express backend
+│   ├── src/                  # Core application source code
+│   │   ├── middleware/       # JWT Auth and validation logic
+│   │   ├── models/           # Mongoose schemas (User, Diamond, PolishingRecord)
+│   │   ├── routes/           # RESTful API endpoints
+│   │   └── server.js         # Application entry point
+│   ├── database/             # Database architecture and scripts
+│   │   └── scripts/          # Seeding scripts for demo data setup
+│   ├── package.json          # Backend dependencies
+│   └── .env                  # Environment configurations
+├── frontend/                 # React 18 / Vite frontend
+│   ├── src/                  # UI source code
+│   │   ├── components/       # Reusable React components (UI library)
+│   │   ├── pages/            # View layer (Dashboards, Forms, Marketplace)
+│   │   ├── contexts/         # React Context (Auth State Management)
+│   │   ├── services/         # API integration layer
+│   │   └── hooks/            # Custom React Hooks
+│   ├── package.json          # Frontend dependencies
+│   └── tailwind.config.js    # Styling design system
+└── README.md                 # Project documentation (You are here!)
+```
+
+---
+
+## 🚀 Installation & Setup
 
 ### Prerequisites
-- Node.js (v16 or higher)
-- MongoDB (local or cloud)
-- npm or yarn
+- [Node.js](https://nodejs.org/) (v16.0 or higher)
+- [MongoDB](https://www.mongodb.com/try/download/community) (running locally on `localhost:27017` or a MongoDB Atlas URI)
+- `npm` or `yarn`
 
-### Installation
+### 1. Clone the Repository
+```bash
+git clone https://github.com/yourusername/diamond-management-system.git
+cd diamond-management-system
+```
 
-1. **Clone the repository**
-   \`\`\`bash
-   git clone <repository-url>
-   cd diamond-management-system
-   \`\`\`
-
-2. **Backend Setup**
-   \`\`\`bash
-   # Navigate to backend directory
-   cd backend
-   
-   # Install backend dependencies
-   npm install
-   
-   # Create .env file
-   cp .env.example .env
-   
-   # Update environment variables in .env
-   PORT=5000
-   MONGODB_URI=mongodb://localhost:27017/diamond_management
-   JWT_SECRET=your_jwt_secret_key_here
-   NODE_ENV=development
-   
-   # Seed the database (optional)
-   node scripts/seed-database.js
-   
-   # Start backend server
-   npm run dev
-   \`\`\`
-
-3. **Frontend Setup**
-   \`\`\`bash
-   # Open new terminal and navigate to frontend directory
-   cd frontend
-   
-   # Install frontend dependencies
-   npm install
-   
-   # Start development server
-   npm run dev
-   \`\`\`
-
-4. **Access the Application**
-   - Frontend: http://localhost:5173 (Vite default)
-   - Backend API: http://localhost:5000
-
-### Demo Credentials
-
-If you ran the seed script, you can use these demo accounts:
-
-- **Owner**: owner@demo.com / password123
-- **Manager**: manager@demo.com / password123
-- **Employee**: employee1@demo.com / password123
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `GET /api/auth/me` - Get current user
-
-### Diamonds
-- `GET /api/diamonds` - Get all diamonds (authenticated)
-- `GET /api/diamonds/public` - Get marketplace diamonds (public)
-- `POST /api/diamonds` - Add new diamond (owner only)
-- `PATCH /api/diamonds/:id/approve` - Approve for polishing (owner only)
-- `PATCH /api/diamonds/:id/marketplace` - Move to marketplace (owner only)
-
-### Polishing
-- `POST /api/polishing/assign` - Assign diamond to employee (manager only)
-- `GET /api/polishing/records` - Get polishing records
-- `PATCH /api/polishing/complete/:recordId` - Mark polishing complete (manager only)
-- `GET /api/polishing/earnings` - Get employee earnings (employee only)
-
-### Analytics
-- `GET /api/analytics/dashboard` - Get analytics data (owner only)
-
-### Users
-- `GET /api/users` - Get all users (owner/manager only)
-- `GET /api/users/employees` - Get employees (manager only)
-
-## Project Structure
-
-\`\`\`
-diamond-management-system/
-├── backend/
-│   ├── models/          # MongoDB models (User, Diamond, PolishingRecord)
-│   ├── routes/          # API routes (auth, diamonds, polishing, analytics)
-│   ├── middleware/      # Authentication middleware
-│   ├── scripts/         # Database seeding scripts
-│   ├── server.js        # Express server entry point
-│   ├── package.json     # Backend dependencies
-│   └── .env             # Environment variables
-├── frontend/
-│   ├── src/
-│   │   ├── components/  # Reusable UI components
-│   │   ├── pages/       # Page components (dashboards, forms)
-│   │   ├── contexts/    # React contexts (AuthContext)
-│   │   ├── services/    # API service functions
-│   │   ├── hooks/       # Custom React hooks
-│   │   ├── App.jsx      # Main App component
-│   │   └── main.jsx     # React entry point
-│   ├── public/          # Static assets
-│   ├── package.json     # Frontend dependencies
-│   ├── vite.config.js   # Vite configuration
-│   └── tailwind.config.js # Tailwind CSS configuration
-└── README.md
-\`\`\`
-
-## Key Features Explained
-
-### Diamond Lifecycle
-1. **In Stock**: Diamond added to inventory
-2. **Approved for Polish**: Owner approves diamond for polishing
-3. **Assigned**: Manager assigns diamond to employee
-4. **Done**: Polishing completed
-5. **Marketplace**: Available for public sale
-
-### Role Permissions
-- **Owner**: Can add diamonds, approve for polishing, view analytics, move to marketplace
-- **Manager**: Can assign diamonds to employees, mark work complete, manage salaries
-- **Employee**: Can view assigned work, track earnings, see work history
-
-### Analytics Features
-- Diamond status distribution
-- Employee performance rankings
-- Monthly polishing trends
-- Marketplace revenue tracking
-- Completion rate analysis
-
-## Development Scripts
-
-### Backend
-\`\`\`bash
+### 2. Backend Setup
+```bash
 cd backend
-npm run dev      # Start development server with nodemon
-npm start        # Start production server
-\`\`\`
+npm install
 
-### Frontend
-\`\`\`bash
+# Configure Environment Variables
+# Copy `.env.example` to `.env` or create `.env` manually:
+echo "PORT=5000" > .env
+echo "MONGODB_URI=mongodb://localhost:27017/diamond_management" >> .env
+echo "JWT_SECRET=your_super_secret_key_here" >> .env
+echo "NODE_ENV=development" >> .env
+
+# Optional: Seed the database with demo accounts and sample diamonds
+npm run seed
+
+# Start the server
+npm run dev
+```
+
+### 3. Frontend Setup
+Open a new terminal window/tab:
+```bash
 cd frontend
-npm run dev      # Start Vite development server
-npm run build    # Build for production
-npm run preview  # Preview production build
-\`\`\`
+npm install
 
-## Contributing
+# Start the frontend dev server
+npm run dev
+```
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+### 4. Access the Application
+- **Frontend / UI**: [http://localhost:5173](http://localhost:5173)
+- **Backend API**: [http://localhost:5000](http://localhost:5000)
 
-## License
+**Demo Credentials (If DB Seeded):**
+- **Owner**: `owner@demo.com` / `password123`
+- **Manager**: `manager@demo.com` / `password123`
+- **Employee**: `employee1@demo.com` / `password123`
 
-This project is licensed under the MIT License.
+---
+
+## 📸 Screenshots
+*(Add high-quality screenshots of your dashboard, marketplace, and login portals here to impress reviewers.)*
+
+1. **Analytics Dashboard** -> `![Dashboard](link-to-image)`
+2. **Public Marketplace** -> `![Marketplace](link-to-image)`
+3. **Manager Assignment Workflow** -> `![Workflow](link-to-image)`
+
+---
+
+## 🔮 Future Improvements
+- **Payment Gateway Integration**: Integrating Stripe to handle direct marketplace purchases.
+- **WebSockets**: Implementing `Socket.io` for real-time notifications when a manager assigns a task.
+- **AWS S3**: Cloud storage integration for high-definition 360° videos of the diamonds.
+- **Dockerization**: Adding highly optimized `Dockerfile`s and standardizing deployment via `docker-compose`.
+
+---
+
+## 👨‍💻 Author
+**Ghanshyam** 
+- GitHub: [@yourusername](https://github.com/yourusername)
+- LinkedIn: [Your Profile](https://linkedin.com/in/yourusername)
+
+*If you found this project interesting, consider leaving a ⭐ on the repository!*
