@@ -1,1 +1,0 @@
-{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"recordId":{"$numberInt":"1"}},"name":"recordId_1","background":true,"unique":true}],"uuid":"3b165e9973864f8a979bfd63d260e449","collectionName":"polishingrecords","type":"collection"}
