@@ -1,34 +1,26 @@
-// MongoDB seeding script for development
-import mongoose from "mongoose"
-import bcrypt from "bcryptjs"
 import dotenv from "dotenv"
-
-dotenv.config()
-
-// Import models
+import sequelize from "../config/db.js"
 import User from "../models/User.js"
 import Diamond from "../models/Diamond.js"
 import PolishingRecord from "../models/PolishingRecord.js"
 
+dotenv.config()
+
 const seedDatabase = async () => {
   try {
-    // Connect to MongoDB
-    await mongoose.connect(process.env.MONGODB_URI)
-    console.log("Connected to MongoDB")
+    // Authenticate and sync MySQL database
+    await sequelize.authenticate()
+    console.log("Connected to MySQL")
 
-    // Clear existing data
-    await User.deleteMany({})
-    await Diamond.deleteMany({})
-    await PolishingRecord.deleteMany({})
-    console.log("Cleared existing data")
+    // Force sync tables (drops existing tables and recreates clean schema)
+    await sequelize.sync({ force: true })
+    console.log("Cleared existing MySQL tables and recreated schema")
 
-    // Create users
-    const hashedPassword = await bcrypt.hash("password123", 12)
-
+    // Create users (beforeSave hook will hash password automatically)
     const owner = await User.create({
       username: "owner",
       email: "owner@demo.com",
-      password: hashedPassword,
+      password: "password123",
       role: "owner",
       firstName: "John",
       lastName: "Owner",
@@ -38,7 +30,7 @@ const seedDatabase = async () => {
     const manager = await User.create({
       username: "manager",
       email: "manager@demo.com",
-      password: hashedPassword,
+      password: "password123",
       role: "manager",
       firstName: "Jane",
       lastName: "Manager",
@@ -48,7 +40,7 @@ const seedDatabase = async () => {
     const employee1 = await User.create({
       username: "employee1",
       email: "employee1@demo.com",
-      password: hashedPassword,
+      password: "password123",
       role: "employee",
       firstName: "Mike",
       lastName: "Smith",
@@ -58,7 +50,7 @@ const seedDatabase = async () => {
     const employee2 = await User.create({
       username: "employee2",
       email: "employee2@demo.com",
-      password: hashedPassword,
+      password: "password123",
       role: "employee",
       firstName: "Sarah",
       lastName: "Johnson",
@@ -68,7 +60,7 @@ const seedDatabase = async () => {
     console.log("Created users")
 
     // Create diamonds
-    const diamonds = [
+    const diamondsData = [
       {
         diamondId: "DM001",
         name: "Brilliant Round Diamond",
@@ -78,7 +70,7 @@ const seedDatabase = async () => {
         status: "marketplace",
         price: 15000,
         description: "Exceptional brilliant round diamond with perfect clarity",
-        addedBy: owner._id,
+        addedBy: owner.id,
       },
       {
         diamondId: "DM002",
@@ -89,7 +81,7 @@ const seedDatabase = async () => {
         status: "marketplace",
         price: 25000,
         description: "Beautiful princess cut diamond with excellent proportions",
-        addedBy: owner._id,
+        addedBy: owner.id,
       },
       {
         diamondId: "DM003",
@@ -99,7 +91,7 @@ const seedDatabase = async () => {
         clarity: "VVS2",
         status: "done",
         price: 0,
-        addedBy: owner._id,
+        addedBy: owner.id,
       },
       {
         diamondId: "DM004",
@@ -108,8 +100,8 @@ const seedDatabase = async () => {
         color: "G",
         clarity: "VS2",
         status: "assigned",
-        currentWorkerId: employee1._id,
-        addedBy: owner._id,
+        currentWorkerId: employee1.id,
+        addedBy: owner.id,
       },
       {
         diamondId: "DM005",
@@ -118,7 +110,7 @@ const seedDatabase = async () => {
         color: "H",
         clarity: "SI1",
         status: "approve_for_polish",
-        addedBy: owner._id,
+        addedBy: owner.id,
       },
       {
         diamondId: "DM006",
@@ -127,29 +119,32 @@ const seedDatabase = async () => {
         color: "I",
         clarity: "SI2",
         status: "in_stock",
-        addedBy: owner._id,
+        addedBy: owner.id,
       },
     ]
 
-    const createdDiamonds = await Diamond.insertMany(diamonds)
+    const createdDiamonds = await Diamond.bulkCreate(diamondsData)
     console.log("Created diamonds")
 
+    const dm004 = createdDiamonds.find((d) => d.diamondId === "DM004")
+    const dm003 = createdDiamonds.find((d) => d.diamondId === "DM003")
+
     // Create polishing records
-    const polishingRecords = [
+    const polishingRecordsData = [
       {
         recordId: "PR-001",
-        diamondId: createdDiamonds.find((d) => d.diamondId === "DM004")._id,
-        employeeId: employee1._id,
-        managerId: manager._id,
+        diamondId: dm004.id,
+        employeeId: employee1.id,
+        managerId: manager.id,
         perPolishPrice: 500,
         status: "assigned",
         notes: "Handle with extra care - high value diamond",
       },
       {
         recordId: "PR-002",
-        diamondId: createdDiamonds.find((d) => d.diamondId === "DM003")._id,
-        employeeId: employee2._id,
-        managerId: manager._id,
+        diamondId: dm003.id,
+        employeeId: employee2.id,
+        managerId: manager.id,
         perPolishPrice: 600,
         status: "completed",
         startDate: new Date("2024-01-15"),
@@ -158,20 +153,20 @@ const seedDatabase = async () => {
       },
     ]
 
-    await PolishingRecord.insertMany(polishingRecords)
+    await PolishingRecord.bulkCreate(polishingRecordsData)
     console.log("Created polishing records")
 
-    console.log("Database seeded successfully!")
+    console.log("MySQL database seeded successfully!")
     console.log("\nDemo Credentials:")
     console.log("Owner: owner@demo.com / password123")
     console.log("Manager: manager@demo.com / password123")
     console.log("Employee 1: employee1@demo.com / password123")
     console.log("Employee 2: employee2@demo.com / password123")
   } catch (error) {
-    console.error("Error seeding database:", error)
+    console.error("Error seeding MySQL database:", error)
   } finally {
-    await mongoose.disconnect()
-    console.log("Disconnected from MongoDB")
+    await sequelize.close()
+    console.log("Closed MySQL connection")
   }
 }
 

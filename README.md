@@ -3,9 +3,12 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![React](https://img.shields.io/badge/React-18-blue)
 ![Nodejs](https://img.shields.io/badge/Node.js-Express-green)
-![MongoDB](https://img.shields.io/badge/Database-MongoDB-green)
+![MySQL](https://img.shields.io/badge/Database-MySQL-blue)
+![Sequelize](https://img.shields.io/badge/ORM-Sequelize-blue)
 
-A comprehensive, enterprise-grade MERN stack application designed for managing diamond inventory, tracking polishing operations, and powering a direct-to-consumer digital marketplace. Provides robust role-based access control, detailed lifecycle tracking, and an interactive analytics dashboard.
+A comprehensive, enterprise-grade full-stack application designed for managing diamond inventory, tracking polishing operations, and powering a direct-to-consumer digital marketplace. Includes role-based access control, detailed lifecycle tracking, optimized MySQL relational database backend via Sequelize ORM, and an interactive analytics dashboard.
+
+---
 
 ## 🌟 Key Features
 
@@ -30,7 +33,7 @@ A comprehensive, enterprise-grade MERN stack application designed for managing d
 - **Employee Leaderboards**: Performance rankings to encourage productivity.
 
 ### 🛒 Public Diamond Marketplace
-- **Consumer Portal**: A sleek, beautifully designed interface for public buyers to browse available polished diamonds.
+- **Consumer Portal**: A sleek interface for buyers to browse available polished diamonds.
 - **Advanced Filtering**: Rapid filtering logic by color, clarity, price range, and carat.
 - **Detail Pages**: Professional presentation views for high-intent buyers.
 
@@ -42,8 +45,8 @@ A comprehensive, enterprise-grade MERN stack application designed for managing d
 |-----------|-------------------|
 | **Frontend** | React 18, Vite, Tailwind CSS, React Router, React Query, Recharts, React Hook Form |
 | **Backend** | Node.js, Express.js, JWT (JSON Web Tokens), bcryptjs, QR Code Generator |
-| **Database** | MongoDB, Mongoose ODM |
-| **Architecture** | RESTful API, Container-Ready, MVC-inspired |
+| **Database** | MySQL 8.0+, Sequelize ORM |
+| **Architecture** | RESTful API, Relational Database, MVC-inspired |
 
 ---
 
@@ -52,25 +55,24 @@ A comprehensive, enterprise-grade MERN stack application designed for managing d
 ```text
 diamond-management-system/
 ├── backend/                  # Node.js / Express backend
-│   ├── src/                  # Core application source code
-│   │   ├── middleware/       # JWT Auth and validation logic
-│   │   ├── models/           # Mongoose schemas (User, Diamond, PolishingRecord)
-│   │   ├── routes/           # RESTful API endpoints
-│   │   └── server.js         # Application entry point
-│   ├── database/             # Database architecture and scripts
-│   │   └── scripts/          # Seeding scripts for demo data setup
+│   ├── config/               # Database configuration (Sequelize / MySQL)
+│   ├── middleware/           # JWT Auth and validation logic
+│   ├── models/               # Sequelize models (User, Diamond, PolishingRecord)
+│   ├── routes/               # RESTful API endpoints
+│   ├── scripts/              # Database seed & Mongo-to-MySQL migration scripts
+│   ├── server.js             # Application entry point
 │   ├── package.json          # Backend dependencies
 │   └── .env                  # Environment configurations
 ├── frontend/                 # React 18 / Vite frontend
 │   ├── src/                  # UI source code
-│   │   ├── components/       # Reusable React components (UI library)
+│   │   ├── components/       # Reusable React components
 │   │   ├── pages/            # View layer (Dashboards, Forms, Marketplace)
 │   │   ├── contexts/         # React Context (Auth State Management)
 │   │   ├── services/         # API integration layer
 │   │   └── hooks/            # Custom React Hooks
 │   ├── package.json          # Frontend dependencies
 │   └── tailwind.config.js    # Styling design system
-└── README.md                 # Project documentation (You are here!)
+└── README.md                 # Project documentation
 ```
 
 ---
@@ -79,75 +81,75 @@ diamond-management-system/
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) (v16.0 or higher)
-- [MongoDB](https://www.mongodb.com/try/download/community) (running locally on `localhost:27017` or a MongoDB Atlas URI)
+- [MySQL Server](https://dev.mysql.com/downloads/mysql/) (v8.0 or higher running on `localhost:3306`)
 - `npm` or `yarn`
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/yourusername/diamond-management-system.git
-cd diamond-management-system
+---
+
+### 1. Database Setup
+
+Create the MySQL database named `diamond_management`:
+
+```sql
+CREATE DATABASE diamond_management;
 ```
 
+---
+
 ### 2. Backend Setup
+
 ```bash
 cd backend
 npm install
 
-# Configure Environment Variables
-# Copy `.env.example` to `.env` or create `.env` manually:
-echo "PORT=5000" > .env
-echo "MONGODB_URI=mongodb://localhost:27017/diamond_management" >> .env
-echo "JWT_SECRET=your_super_secret_key_here" >> .env
-echo "NODE_ENV=development" >> .env
+# Configure Environment Variables in backend/.env:
+PORT=5000
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=diamond_management
+DB_USER=root
+DB_PASSWORD=
+DB_DIALECT=mysql
+JWT_SECRET=your_super_secret_key_here
+NODE_ENV=development
 
-# Optional: Seed the database with demo accounts and sample diamonds
-npm run seed
+# Seed the MySQL database with demo accounts and sample diamonds:
+node scripts/seed-database.js
 
-# Start the server
+# Optional: Migrate existing data from MongoDB to MySQL:
+node scripts/migrate-from-mongo.js
+
+# Start the server:
 npm run dev
 ```
 
+---
+
 ### 3. Frontend Setup
+
 Open a new terminal window/tab:
 ```bash
 cd frontend
 npm install
 
-# Start the frontend dev server
+# Start the frontend dev server:
 npm run dev
 ```
 
+---
+
 ### 4. Access the Application
+
 - **Frontend / UI**: [http://localhost:5173](http://localhost:5173)
 - **Backend API**: [http://localhost:5000](http://localhost:5000)
 
 **Demo Credentials (If DB Seeded):**
 - **Owner**: `owner@demo.com` / `password123`
 - **Manager**: `manager@demo.com` / `password123`
-- **Employee**: `employee1@demo.com` / `password123`
-
----
-
-## 📸 Screenshots
-*(Add high-quality screenshots of your dashboard, marketplace, and login portals here to impress reviewers.)*
-
-1. **Analytics Dashboard** -> `![Dashboard](link-to-image)`
-2. **Public Marketplace** -> `![Marketplace](link-to-image)`
-3. **Manager Assignment Workflow** -> `![Workflow](link-to-image)`
-
----
-
-## 🔮 Future Improvements
-- **Payment Gateway Integration**: Integrating Stripe to handle direct marketplace purchases.
-- **WebSockets**: Implementing `Socket.io` for real-time notifications when a manager assigns a task.
-- **AWS S3**: Cloud storage integration for high-definition 360° videos of the diamonds.
-- **Dockerization**: Adding highly optimized `Dockerfile`s and standardizing deployment via `docker-compose`.
+- **Employee 1**: `employee1@demo.com` / `password123`
+- **Employee 2**: `employee2@demo.com` / `password123`
 
 ---
 
 ## 👨‍💻 Author
-**Ghanshyam** 
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your Profile](https://linkedin.com/in/yourusername)
-
-*If you found this project interesting, consider leaving a ⭐ on the repository!*
+**Ghanshyam**

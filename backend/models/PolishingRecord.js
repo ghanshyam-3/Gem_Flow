@@ -1,50 +1,98 @@
-import mongoose from "mongoose"
+import { DataTypes, Model } from "sequelize"
+import sequelize from "../config/db.js"
+import User from "./User.js"
+import Diamond from "./Diamond.js"
 
-const polishingRecordSchema = new mongoose.Schema(
+class PolishingRecord extends Model {
+  toJSON() {
+    const values = { ...this.get() }
+    values._id = values.id
+    if (values.diamond) {
+      values.diamondId = values.diamond
+      delete values.diamond
+    }
+    if (values.employee) {
+      values.employeeId = values.employee
+      delete values.employee
+    }
+    if (values.manager) {
+      values.managerId = values.manager
+      delete values.manager
+    }
+    return values
+  }
+}
+
+PolishingRecord.init(
   {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
     recordId: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false,
       unique: true,
     },
     diamondId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Diamond",
-      required: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "diamonds",
+        key: "id",
+      },
     },
     employeeId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "users",
+        key: "id",
+      },
     },
     managerId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "users",
+        key: "id",
+      },
     },
     startDate: {
-      type: Date,
-      default: Date.now,
+      type: DataTypes.DATE,
+      defaultValue: DataTypes.NOW,
     },
     endDate: {
-      type: Date,
+      type: DataTypes.DATE,
+      allowNull: true,
     },
     perPolishPrice: {
-      type: Number,
-      required: true,
+      type: DataTypes.FLOAT,
+      allowNull: false,
     },
     status: {
-      type: String,
-      enum: ["assigned", "in_progress", "completed"],
-      default: "assigned",
+      type: DataTypes.ENUM("assigned", "in_progress", "completed"),
+      defaultValue: "assigned",
     },
     notes: {
-      type: String,
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
   },
   {
+    sequelize,
+    modelName: "PolishingRecord",
+    tableName: "polishing_records",
     timestamps: true,
-  },
+  }
 )
 
-export default mongoose.model("PolishingRecord", polishingRecordSchema)
+PolishingRecord.belongsTo(Diamond, { as: "diamond", foreignKey: "diamondId" })
+PolishingRecord.belongsTo(User, { as: "employee", foreignKey: "employeeId" })
+PolishingRecord.belongsTo(User, { as: "manager", foreignKey: "managerId" })
+Diamond.hasMany(PolishingRecord, { foreignKey: "diamondId" })
+User.hasMany(PolishingRecord, { foreignKey: "employeeId" })
+User.hasMany(PolishingRecord, { foreignKey: "managerId" })
+
+export default PolishingRecord

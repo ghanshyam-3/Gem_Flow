@@ -1,7 +1,7 @@
 import express from "express"
-import mongoose from "mongoose"
 import cors from "cors"
 import dotenv from "dotenv"
+import { connectDB } from "./config/db.js"
 import authRoutes from "./routes/auth.js"
 import diamondRoutes from "./routes/diamonds.js"
 import userRoutes from "./routes/users.js"
@@ -32,19 +32,9 @@ app.get("/", (req, res) => {
   res.json({ message: "Diamond Management System API" })
 })
 
-// MongoDB connection
-mongoose
-  .connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    family: 4 // Force IPv4
+// Initialize MySQL database and start server
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`)
   })
-  .then(() => {
-    console.log("Connected to MongoDB")
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`)
-    })
-  })
-  .catch((error) => {
-    console.error("MongoDB connection error:", error)
-  })
+})

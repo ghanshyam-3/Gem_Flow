@@ -1,24 +1,45 @@
-import mongoose from "mongoose"
+import { DataTypes, Model } from "sequelize"
+import sequelize from "../config/db.js"
+import User from "./User.js"
 
-const diamondSchema = new mongoose.Schema(
+class Diamond extends Model {
+  toJSON() {
+    const values = { ...this.get() }
+    values._id = values.id
+    if (values.addedByUser) {
+      values.addedBy = values.addedByUser
+      delete values.addedByUser
+    }
+    if (values.currentWorker) {
+      values.currentWorkerId = values.currentWorker
+      delete values.currentWorker
+    }
+    return values
+  }
+}
+
+Diamond.init(
   {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
     diamondId: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false,
       unique: true,
     },
     name: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false,
     },
     carat: {
-      type: Number,
-      required: true,
+      type: DataTypes.FLOAT,
+      allowNull: false,
     },
     color: {
-      type: String,
-      required: true,
-      enum: [
+      type: DataTypes.ENUM(
         "D",
         "E",
         "F",
@@ -41,48 +62,63 @@ const diamondSchema = new mongoose.Schema(
         "W",
         "X",
         "Y",
-        "Z",
-      ],
+        "Z"
+      ),
+      allowNull: false,
     },
     clarity: {
-      type: String,
-      required: true,
-      enum: ["FL", "IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2", "I1", "I2", "I3"],
+      type: DataTypes.ENUM("FL", "IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2", "I1", "I2", "I3"),
+      allowNull: false,
     },
     status: {
-      type: String,
-      enum: ["in_stock", "approve_for_polish", "assigned", "done", "marketplace"],
-      default: "in_stock",
+      type: DataTypes.ENUM("in_stock", "approve_for_polish", "assigned", "done", "marketplace"),
+      defaultValue: "in_stock",
     },
     currentWorkerId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      default: null,
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+      references: {
+        model: "users",
+        key: "id",
+      },
     },
     price: {
-      type: Number,
-      default: 0,
+      type: DataTypes.FLOAT,
+      defaultValue: 0,
     },
-    images: [
-      {
-        type: String,
-      },
-    ],
+    images: {
+      type: DataTypes.JSON,
+      defaultValue: [],
+    },
     description: {
-      type: String,
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
     qrCode: {
-      type: String,
+      type: DataTypes.TEXT("long"),
+      allowNull: true,
     },
     addedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "users",
+        key: "id",
+      },
     },
   },
   {
+    sequelize,
+    modelName: "Diamond",
+    tableName: "diamonds",
     timestamps: true,
-  },
+  }
 )
 
-export default mongoose.model("Diamond", diamondSchema)
+Diamond.belongsTo(User, { as: "addedByUser", foreignKey: "addedBy" })
+Diamond.belongsTo(User, { as: "currentWorker", foreignKey: "currentWorkerId" })
+User.hasMany(Diamond, { foreignKey: "addedBy" })
+User.hasMany(Diamond, { foreignKey: "currentWorkerId" })
+
+export default Diamond

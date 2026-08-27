@@ -90,14 +90,15 @@ const OwnerDashboard = () => {
   }
 
   const handleMoveToMarketplace = async (diamond) => {
-    const price = prompt("Enter price for marketplace:")
-    if (price && !isNaN(price)) {
+    const price = prompt("Enter price for marketplace:", diamond.price || "")
+    if (price !== null && price.trim() !== "" && !isNaN(price)) {
       try {
         await diamondAPI.moveToMarketplace(diamond._id, Number.parseFloat(price))
         toast.success("Diamond moved to marketplace!")
-        fetchDashboardData()
+        await fetchDashboardData()
+        setSelectedStatus("marketplace")
       } catch (error) {
-        toast.error("Failed to move diamond to marketplace")
+        toast.error(error.response?.data?.message || "Failed to move diamond to marketplace")
       }
     }
   }

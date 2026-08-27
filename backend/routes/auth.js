@@ -1,5 +1,6 @@
 import express from "express"
 import jwt from "jsonwebtoken"
+import { Op } from "sequelize"
 import User from "../models/User.js"
 import { authenticate } from "../middleware/auth.js"
 
@@ -12,7 +13,9 @@ router.post("/register", async (req, res) => {
 
     // Check if user already exists
     const existingUser = await User.findOne({
-      $or: [{ email }, { username }],
+      where: {
+        [Op.or]: [{ email }, { username }],
+      },
     })
 
     if (existingUser) {
@@ -20,7 +23,7 @@ router.post("/register", async (req, res) => {
     }
 
     // Create new user
-    const user = new User({
+    const user = await User.create({
       username,
       email,
       password,
@@ -30,16 +33,14 @@ router.post("/register", async (req, res) => {
       fixedSalary: fixedSalary || 0,
     })
 
-    await user.save()
-
     // Generate JWT token
-    const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "30d" })
+    const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "30d" })
 
     res.status(201).json({
       message: "User created successfully",
       token,
       user: {
-        id: user._id,
+        id: user.id,
         username: user.username,
         email: user.email,
         role: user.role,
@@ -59,7 +60,9 @@ router.post("/login", async (req, res) => {
 
     // Find user by username or email
     const user = await User.findOne({
-      $or: [{ username }, { email: username }],
+      where: {
+        [Op.or]: [{ username }, { email: username }],
+      },
     })
 
     if (!user) {
@@ -73,13 +76,13 @@ router.post("/login", async (req, res) => {
     }
 
     // Generate JWT token
-    const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" })
+    const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" })
 
     res.json({
       message: "Login successful",
       token,
       user: {
-        id: user._id,
+        id: user.id,
         username: user.username,
         email: user.email,
         role: user.role,
@@ -96,7 +99,7 @@ router.post("/login", async (req, res) => {
 router.get("/me", authenticate, async (req, res) => {
   res.json({
     user: {
-      id: req.user._id,
+      id: req.user.id,
       username: req.user.username,
       email: req.user.email,
       role: req.user.role,
